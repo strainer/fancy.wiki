@@ -54,7 +54,7 @@ in 43 spots ("1" to "G").
 Notes
 * In practice 1000s items may be packed into 1000s spots
 * The Root spot '1' includes all items.
-* The indices of the spots *under* any spot (a 'trunk') form a *single unbroken sequence* ,starting with the trunks firstchild index, ending on the last spot which does not have trunk as an ancestor - (or the last spot whose parent is a sibling of the trunk, or some other quick trick...)
+* The indices of the spots *under* any 'trunk' form *usefuly* a single unbroken sequence that starts with the trunks firstchild index, ends on the last spot which does not have trunk as an ancestor - (or on the last spot whose parent is a sibling of the trunk, or with some other quick trick...)
 
 #### Partial reloading
 
@@ -67,9 +67,20 @@ Partial spotmap reloading is not implemented yet. Bulk loading is fairly quick t
 
 #### Standard Bulk Loading
 
-1. 'Bulk loading' iirc is the general term for initialising physical metadata like this in a simulation program. Spotmap currently does a sweep of all 'jotes' (particles) to create the root spot and also to intialise an unsorted list of jotes, which becomes the `delineation_sequence` once it is sorted into the order which the spots are nested in.
+'Bulk loading' iirc is the general term for initialising physical metadata like this in a simulation program.
+
+1. Spotmap currently does a sweep of all 'jotes' (particles) to create the root spot and also to intialise an unsorted list of jotes, which becomes the `delineation_sequence` once it is sorted into the order which the spots are nested in.
 2. The root spot (and every following spot) is then surveyed to split it into 'child spots'.
-3. The jote-indices in the delineation-sequence are sorted into the series of the childspots.
-  * Each child spots records includes its "dln_anchor" and span.
-4. Every spot is surveyed and sorted into childs in the dln_sequence, and every spots 
-details are recursively written in the spot record to point to their dln_span. Until spot is small enough to stop subdividing, these are leaf nodes.
+3. The jote-indices in the delineation-sequence are sorted into the series of the child-spots.
+4. Each child-spots records include its "dln_anchor" and span.
+5. Every spot is surveyed and sorted into childs in the dln_sequence, and every spots 
+details are recursively written in the spot record to point to their dln_span. Until spot is small enough to stop subdividing, these are 'leaf' nodes.
+
+#### Refinements
+
+Spots do not all need subdivided by the same critera. The first division of the root spot
+may be done by jote speed, creating fast changing spots and isolating slow changing or nearly static spots. The fast changing spots then can be reloaded (resurveyed) in place more often than slow changing spots, increasing maintenance efficiency. 
+A scheme to combine cyclic reloading of top 'trunk' spots is designed...
+
+In the normal run of things, spots do not need reloaded/resurveyed very often.
+They do need *remeasured* every model update cycle...
