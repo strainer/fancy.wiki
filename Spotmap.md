@@ -2,7 +2,7 @@
 
 [Live view](https://strainer.github.io/fancy#09pau_spots "Demo")
 
-![Nested boxes](https://github.com/strainer/fancy/blob/gh-pages/wiki/spotmapsm.jpg|align=right)
+![Nested boxes](https://github.com/strainer/fancy/blob/gh-pages/wiki/spotmapsm.jpg)
 
 The 'spotmap' is an example of a "B-tree" class data structure which 
 indexes items, groups and subgroups of items, by their relations in multiple dimensions.
@@ -56,9 +56,9 @@ Notes
 * The Root spot '1' includes all items.
 * The indices of the spots *under* any spot (a 'trunk') form a *single unbroken sequence* ,starting with the trunks firstchild index, ending on the last spot which does not have trunk as an ancestor - (or the last spot whose parent is a sibling of the trunk, or some other quick trick...)
 
-#Partial reloading of spotmap
+#### Partial reloading
 
-Knowing the unbroken index-range under any spot, it is possible to 'reload' spots in place, with upto the same number child spots.
+With knowing the unbroken index-range under any spot, it is possible to 'reload' spots in place with up to the same number child spots.
 
 * If less spot_indices are used, the parent and child ix of unused can be invalidated.
 * If more spot_indices are necessary, an sufficient gap in the ix-sequence can be made with a simple back-travelling shift of all spots elements and adjustment of their child and parent values which are past the gap range.
