@@ -1,3 +1,3 @@
-Welcome to the fancy wiki!
+Welcome to the fancy wiki! woohoo
 
-[[my internal link|spotmap.md]] 
+[[spotmap.js|spotmap]] 
