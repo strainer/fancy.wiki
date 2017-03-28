@@ -1,7 +1,8 @@
 ### spotmap.js
 
 [Live view](https://strainer.github.io/fancy#09pau_spots "Demo")
-![graph](wiki/img/spotmapsm.jpg)
+
+[[/img/spotmapsm.jpg|align=center|frame|alt=Spotmap of nested boxes]]
 
 The 'spotmap' is an example of a "B-tree class" data stucture which 
 indexes items (and its own indexes) by nested relations in multiple dimensions.
@@ -36,30 +37,33 @@ and total mass and center of mass. These details are computed
 after 'loading' the tree (creating a fresh heirarchy) and are refreshed
 in use.
 
-####Visualisation of Spot index heirarchy
-Chart of spot indices over the delin_seq and nest-level
-pertaining to 75 items (across) indexed by 61 spots
+#### Visualisation of Spot index heirarchy
+
+Chart of order of spot indices over the delineation_sequence and 
+through spot-nesting-level, pertaining to 50 items (across) 
+in 43 spots (printed as "1" to "G").
 ```
-/-----------------length of delin_seq and total items---------------------/
-111111111111111111111111111111111111111111111111111111111111111111111111111
-222223333333333344555555556666666777777777777777777778888889999aaaaaaaaaabb
-cddddghhhhhhhiii  opppppppuvvvvwxAAABBBCCCCCCCDDDEFGGLLLLLMRRSSTTTTTTTTUU  
- eeff jjkllll      qqqqqrr yyyz        HHHIIII       NOOOO     VVVVVWWX    
-         mmnn      ssstt                  JKKK        PPQQ     YYYZZ       
+<-----length of delin_seq (& total items)------->
+1111111111111111111111111111111111111111111111111
+2222222222222222333334444444444444445555555555555
+6667777777778888jjjjknooooopppppppqqxxxxxyzzzzABC
+   999aaaaaahhhilllm  rrssstttttuu  DDEEE FGGG   
+      bccccc               vvvww                 
+       dddde                                     
+       fffg                                      
 ```
 Notes
-* Root spot '1' includes all items.
-* The indices of the spots *under* any spot (trunk) form a single unbroken 
-sequence, starting with the trunks firstchild index, ending on the last spot
-which does not have trunk as an ancestor - (or the last whose parent is
-a sibling of the trunk or some other quick trick...)
+* In practice 1000s items may be packed into 1000s spots
+* The Root spot '1' includes all items.
+* The indices of the spots *under* any spot (a 'trunk') form a *single unbroken 
+sequence*, starting with the trunks firstchild index, ending on the last spot
+which does not have trunk as an ancestor - (or the last spot whose parent is
+a sibling of the trunk, or some other quick trick...)
 
 Knowing the unbroken index-range under any spot, it is possible to 'reload' 
-spots, with upto the same number child spots.
+spots in place, with upto the same number child spots.
 
-If less spot_indices are used, the parent and kid si of unused can be invalidated
-If more spot_indices are necessary, extra gap in the si-sequence can be made
-with a simple back-travelling shift of all spots elements and 
-adjustment of their child and parent values which are after the
-gap range.
+If less spot_indices are used, the parent and child ix of unused can be invalidated
+If more spot_indices are necessary, extra gap in the ix-sequence can be made
+with a simple back-travelling shift of all spots elements and adjustment of their child and parent values which are past the gap range.
 
