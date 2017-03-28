@@ -2,7 +2,7 @@
 
 [Live view](https://strainer.github.io/fancy#09pau_spots "Demo")
 
-![Nested-boxes](/img/spotmapsm.jpg)
+![Nested-boxes](wiki/img/spotmapsm.jpg)
 
 The 'spotmap' is an example of a "B-tree class" data stucture which 
 indexes items (and its own indexes) by nested relations in multiple dimensions.
