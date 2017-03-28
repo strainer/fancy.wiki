@@ -61,4 +61,15 @@ Notes
 With knowing the unbroken index-range under any spot, it is possible to 'reload' spots in place with up to the same number child spots.
 
 * If less spot_indices are used, the parent and child ix of unused can be invalidated.
-* If more spot_indices are necessary, an sufficient gap in the ix-sequence can be made with a simple back-travelling shift of all spots elements and adjustment of their child and parent values which are past the gap range.
+* If more spot_indices are necessary, a sufficient gap in the ix-sequence can be made with a simple back-travelling shift of all spots elements and adjustment of their child and parent values which are past the gap range.
+
+Partial spotmap reloading is not implemented yet. Bulk loading is fairly quick to go on.
+
+#### Standard Bulk Loading
+
+1. 'Bulk loading' iirc is the general term for initialising physical metadata like this in a simulation program. Spotmap currently does a sweep of all 'jotes' (particles) to create the root spot and also to intialise an unsorted list of jotes, which becomes the `delineation_sequence` once it is sorted into the order which the spots are nested in.
+2. The root spot (and every following spot) is then surveyed to split it into 'child spots'.
+3. The jote-indices in the delineation-sequence are sorted into the series of the childspots.
+  * Each child spots records includes its "dln_anchor" and span.
+4. Every spot is surveyed and sorted into childs in the dln_sequence, and every spots 
+details are recursively written in the spot record to point to their dln_span. Until spot is small enough to stop subdividing, these are leaf nodes.
