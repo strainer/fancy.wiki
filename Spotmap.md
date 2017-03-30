@@ -1,33 +1,35 @@
-[Live view](https://strainer.github.io/fancy#09pau_spots "Demo")
+####[Live View](https://strainer.github.io/fancy#09pau_spots "Demo")
 
 ![Nested boxes](https://github.com/strainer/fancy/blob/gh-pages/wiki/spotmapsm.jpg)
 
-The 'spotmap' is an example of a "B-tree class" data structure which 
+This 'spotmap' is an example of a "B-tree class" data structure which 
 indexes items, groups and subgroups of items, by their relations in multiple dimensions
 such as space and/or velocity,acceleration,etc.
 
-* It is a combination of references to enable fast discovery of all the items within some measure of another item or location.
+* It is a combination of references to enable fast discovery of all the items within some measure of another item or 'spot'.
 
 * It enables fast discovery of the particular 'spots' (nodes/groups) which particular items are present in. (All items are present in the root spot, fewer in 'trunk' and 'branch' spots and least items in terminating 'leaf' spots)
 
 * Spotmap allows quick traversal of the hierarchy of all spots 
-(each spots parent_spot and child_spots can be quickly discerned)
+( quick discerning of each spots parent_spot and child_spots )
 
-#### Spotmap as a SOC (Structure of Arrays)
+### Spotmap as an SOC (Structure of Arrays)
 
-These 6 flat arrays are enough to conveniently encode any viable hierarchy 
-of spots.
+The following 6 flat arrays are enough to conveniently encode 
+any viable hierarchy of spots in:
 
- 1. One sorted list of all items:
-    1. `delineation_sequence[item_ix]      //a list of item indices`
- 2. One collection of spot records:
-
-    1. `spot.dln_anchor[spot_ix] //start of spots items in delin_seq`
-    1. `spot.dln_span[spot_ix]   //number of spots items (optional) `
-    1. `spot.parent[spot_ix]     //ix of parent spot                `
-    1. `spot.firstchild[spot_ix] //ix of first child spot           `
-    1. `spot.depth[spot_ix]      //used in maintenance              `
-	 
+One sorted-list of all items:
+```javascript
+  delineation_sequence[item_ix]  //a list of item indices
+```
+One collection of spot records:
+```javascript
+  spot.dln_anchor[spot_ix] //start of items in delin_sequence
+  spot.dln_span[spot_ix]   //number of spots items (optional) 
+  spot.parent[spot_ix]     //ix of parent spot                
+  spot.firstchild[spot_ix] //ix of first child spot           
+  spot.depth[spot_ix]      //used in maintenance              
+```	 
 Any spot can link any number of child spots and items. Each spot also 
 has computed and stored spatial bounds (high and low)
 and total mass and center of mass. These details are computed after 
@@ -35,14 +37,15 @@ initial 'loading' of the Tree (creating a fresh hierarchy) and they need
 to be refreshed in use. spot.depth of each spot is recorded to assist
 the recurrent task of refreshing spots measurements.
 
-### Visualisation of Spot index hierarchy
+### Visualising Spotmaps index hierarchy
 
-A small debug chart of the order of spot indices, printed as chars
-'1' to 'G', horizontally along the delineation_sequence and 
+A debug logging function was made to examine spotmaps
+referencing. Here Spots indices are printed as chars '1' to 'G', 
+horizontally along the order of delineation_sequence and 
 down through spot-nesting-level, pertaining to 50 items (across) 
-in 43 spots ("1" to "G").
+in 43 spot records ("1" to "G").
 ```
-<-----length of delin_seq (& total items)------->
+<--length of delineation_seq (or total items)--->
 1111111111111111111111111111111111111111111111111
 2222222222222222333334444444444444445555555555555
 6667777777778888jjjjknooooopppppppqqxxxxxyzzzzABC
@@ -58,6 +61,7 @@ in 43 spots ("1" to "G").
 * Also a *single unbroken sequence* in the 'delineation_sequence' is what defines the individual items of each spot: from spot.dln_anchor to there+spot.dln_span ( or to spot.dln_anchor[i+1] )
 * Fast memory efficent operations are possible by this implicit ordering of spots relationships by spots index, and of items relationships to multiple spots via pointers to the 'sorted-by-spot-nest' delineation_sequence.
 
+
 ### Partial reloading
 
 With knowing the unbroken index-range under any spot, it is possible to 'reload' spots in place with up to the same number of child spots.
@@ -67,7 +71,8 @@ With knowing the unbroken index-range under any spot, it is possible to 'reload'
 
 Partial spotmap reloading is not implemented yet. Bulk loading is adequately quick to go on.
 
-#### Standard Bulk Loading
+
+### Standard Bulk Loading
 
 'Bulk loading' iirc is the general term for initialising physical metadata like this in a simulation program.
 
@@ -77,11 +82,12 @@ Partial spotmap reloading is not implemented yet. Bulk loading is adequately qui
 4. Each child-spot's records include its "dln_anchor" and span.
 5. Spots are surveyed and sorted into 'kid spots' in the dln_sequence, and every spots details are recursively written in the spot record to point to their dln_span. When a kid spot is small enough, it is not further divided, these last spots are 'leaf' nodes.
 
+
 ### Uses of spotmap
 
-[Spotquests](./spotquest) page describes a use of spotmap.
+[**Spotquest notes**](./spotquest) describes a use of spotmap.
 
-### Tail Notes...
+#### Tail Notes...
 
 * Sourcefile: [figment/spotmap.js](https://github.com/strainer/fancy/blob/master/figment/spotmap.js)
 
