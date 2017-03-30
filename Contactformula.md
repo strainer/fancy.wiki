@@ -38,25 +38,27 @@ V感 / V慎
   would be the time taken to make that journey to 'the minima'
 ```	     
       
-This is the squared distance between the objects at t=0 and their earliest
-contact:
+This is the squared distance between the objects at t=0 and their earliest contact:
+
 `0 - Sqrt( (d*d-P感)*V慎 + V感*V感 ) -V感`
+
 Same at their lastest contact:
+
 `0 + Sqrt( (d*d-P感)*V慎 + V感*V感 ) -V感`
  
 This must be length (through *delta* space not time) of their contact:
-`Sqrt( (d*d-P感)*V慎 + V感*V感 )  //an absolute value`
 
+`Sqrt( (d*d-P感)*V慎 + V感*V感 )  //an absolute value`
 
 In places it gets called 'the determinant' ,when it is 
 negative, there is no contact between the spheres and
 no way to proceed with slow square root operation.
 (except modern cpu fsqrt is not much slower than division)
 
-(d*d-P感)*V慎 + V感*V感
+`(d*d-P感)*V慎 + V感*V感`
 
 In other physics engine source code i have seen this wrapped 
-up with unneccessary workings of x=-b+-sqrt(4ac) 
+up with unneccessary workings of `x=-b+-sqrt(4ac)` 
  
 Why does multiplying the delta-pos of Pb by its delta-vel
 give its minima from the origin 'sign-squared' ?
