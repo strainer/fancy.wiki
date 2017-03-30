@@ -1,4 +1,4 @@
-####[Live View](https://strainer.github.io/fancy#09pau_spots "Demo")
+#### [Live View](https://strainer.github.io/fancy#09pau_spots "Demo")
 
 ![Nested boxes](https://github.com/strainer/fancy/blob/gh-pages/wiki/spotmapsm.jpg)
 
