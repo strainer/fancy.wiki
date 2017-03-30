@@ -1,9 +1,19 @@
-Welcome to the fancy wiki!
+## Welcome to the Fancy wiki!
 
-##Design and developement
-Sofar Fancy has been developed as a private hobby, in a 'from the ground up' manner without researching the common art of physics simulation. 
+Here are some notes on this projects design 
 
-The codes style and standard is currently chaotic, but as the project is released to open source view I will be trying to improve on this.
+Fancy is a physics simulation project which has been developed as a private hobby, in a 'from the ground up' manner without researching the common art of physics simulation. 
+
+The projects condition is currently chaotic but improving...
+
+###Design Pages
+* [Spotmap - A spatial Tree](./Spotmap.md) - Basic notes
+* [Spot quests - Trees algorithm](./Spotquest.md) - Draft notes
+* [Contact formula](./Contactformula.md) - Draft notes
+* [Jote - Physical datum](./Jote.md) - Short notes
+* [Tempering velocity](./Tempering.md) - Stub note
+
+###Source code 
 
 `bench/creation.js` is where the figments are being built. They mostly use a couple of 
 unruly functions in figment/construct.js which set particles into basic orbits 
@@ -12,3 +22,4 @@ in a plane or randomised spherical area around an attractor.
 `bench/instructor.js` is tying together the various bits of the system
 
 `threeJS` library is used to handle all rendering
+
