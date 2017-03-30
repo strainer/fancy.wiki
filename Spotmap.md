@@ -1,4 +1,4 @@
-### figment/spotmap.js
+> about: `figment/spotmap.js`
 
 [Live view](https://strainer.github.io/fancy#09pau_spots "Demo")
 
