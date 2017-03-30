@@ -21,14 +21,14 @@ These 6 flat arrays are enough to conveniently encode any viable hierarchy
 of spots.
 
  1. One sorted list of all items:
-  * `delineation_sequence[item_ix]      //a list of item indices`
+  - `delineation_sequence[item_ix]      //a list of item indices`
  2. One collection of spot records:
 
-  * `spot.dln_anchor[spot_ix] //start of spots items in delin_seq`
-  * `spot.dln_span[spot_ix]   //number of spots items (optional) `
-  * `spot.parent[spot_ix]     //ix of parent spot                `
-  * `spot.firstchild[spot_ix] //ix of first child spot           `
-  * `spot.depth[spot_ix]      //used in maintenance              `
+  - `spot.dln_anchor[spot_ix] //start of spots items in delin_seq`
+  - `spot.dln_span[spot_ix]   //number of spots items (optional) `
+  - `spot.parent[spot_ix]     //ix of parent spot                `
+  - `spot.firstchild[spot_ix] //ix of first child spot           `
+  - `spot.depth[spot_ix]      //used in maintenance              `
 	 
 Any spot can link any number of child spots and items. Each spot also 
 has computed and stored spatial bounds (high and low)
