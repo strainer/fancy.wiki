@@ -54,9 +54,9 @@ in 43 spots ("1" to "G").
 #### Notes
 * The Root spot '1' includes all items.
 * In practice 1000s of items may be packed into 1000s of spots
-* The indices of the spots **under** any 'trunk' form (*usefuly*) a single unbroken sequence that starts with the trunks firstchild index, and ends on the last spot which does not have trunk as an ancestor - (or on the last spot whose parent is a sibling of the trunk, or with some other quick trick...)
+* The indices of the spots *under* any 'trunk' form a single unbroken sequence that starts with the trunks firstchild index, and ends on the last spot which does not have trunk as an ancestor - (or on the spot before the next spot whose parent is a sibling of the trunk, {next cousin?} or with some other quick trick...)
 * Also a *single unbroken sequence* in the 'delineation_sequence' is what defines the individual items of each spot: from spot.dln_anchor to there+spot.dln_span ( or to spot.dln_anchor[i+1] )
-* Fast memory efficent operations are possible by the implicit ordering of spots relationships by spots index, and of items relationships to multiple spots via pointers to the 'sorted-by-spot-nest' delineation_sequence.
+* Fast memory efficent operations are possible by this implicit ordering of spots relationships by spots index, and of items relationships to multiple spots via pointers to the 'sorted-by-spot-nest' delineation_sequence.
 
 ### Partial reloading
 
