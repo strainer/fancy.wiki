@@ -3,7 +3,7 @@ The task of optimising all possible interactions between all jotes, on each time
 
 Here the graphs groups (aka nodes) are called 'spots' as they correspond to *measured spots in space* which all their child spots and jotes are guaranteed to fit within. 
 
-The proceedure to search out collisions or significant forces between all jotes is called a 'quest'. Without a spotmap to optimise such quests there is essentially one spot containing all jotes. All relations between jotes are found by the 'triangular' relations/loop of n*(n+1)/2
+The proceedure to search out collisions or significant forces between all jotes is called a 'quest'. Without a spotmap to optimise such quests there is essentially one spot containing all jotes. The number of pairings between jotes is set by the 'triangular' relations/loop of n*(n+1)/2
 
 With a spotmap of recursively nested spots, quest can be divided into two subproceedures: 'interquest' and 'crossquest'
 Crossquests purpose is to investigate all pairings of members *between* 
@@ -14,7 +14,7 @@ and crossquesting all of its members and pairs...
 
 To clarify, in figment/spotcollide.js this scheme takes the form: 
 
-```
+```javascript
 function questallspots() { interquestspot(rootspot) }
 
 function interquestspot(parent){ 

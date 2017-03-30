@@ -1,5 +1,3 @@
-> about: `figment/spotmap.js`
-
 [Live view](https://strainer.github.io/fancy#09pau_spots "Demo")
 
 ![Nested boxes](https://github.com/strainer/fancy/blob/gh-pages/wiki/spotmapsm.jpg)
@@ -85,9 +83,11 @@ Partial spotmap reloading is not implemented yet. Bulk loading is adequately qui
 
 ### Tail Notes...
 
-Spots do not all need subdivided by the same critera. The first division of the root spot
+* Sourcefile: [figment/spotmap.js](https://github.com/strainer/fancy/blob/master/figment/spotmap.js)
+
+* Spots do not all need subdivided by the same critera. The first division of the root spot
 may be ordered by speed, thus creating fast changing spots and isolating slow changing or nearly static spots. The fast changing spots then can be reloaded (resurveyed) in place more often than slow changing spots, increasing maintenance efficiency. 
 A scheme to combine cyclic reloading of top 'trunk' spots is designed...
 
-In the normal run of things, spots do not need reloaded/resurveyed very often.
+* In the normal run of things, spots do not need reloaded/resurveyed very often.
 They do need *remeasured* every model update cycle...
