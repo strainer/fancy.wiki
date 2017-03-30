@@ -1,4 +1,4 @@
-####Jote - a *data non grata*
+**Jote** - *a data non grata*
 
 In the project namespace all items with physical position are coined 'jotes' (like a jot or 'one iota') This fresh name is given to avoid thinking of each datum of figment data (each jote) as a point, or a particle or an atom. Every jote has position and movement values which *are* points in space, but can be any kind of thing or object, not automatically having the radius or mass of a particle. Jotes are just things located within the figments virtual space, and the most complex aspect of co-ordinating and optimising *fancy* seems to be the addressing and organisation of everything within that.
 
