@@ -6,14 +6,14 @@ Fancy is a physics simulation project which has been developed as a private hobb
 
 The projects condition is currently chaotic but improving...
 
-###Design Pages
+### Design Pages
 * [Spotmap - A spatial Tree](./spotmap) - Basic notes
 * [Spot quests - Trees algorithm](./spotquest) - Draft notes
 * [Contact formula](./contactformula) - Draft notes
 * [Jote - Physical datum](./jote) - Short notes
 * [Tempering velocity](./tempering) - Stub note
 
-###Source code 
+### Source code 
 
 `bench/creation.js` is where the figments are being built. They mostly use a couple of 
 unruly functions in figment/construct.js which set particles into basic orbits 
