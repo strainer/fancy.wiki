@@ -7,11 +7,11 @@ Fancy is a physics simulation project which has been developed as a private hobb
 The projects condition is currently chaotic but improving...
 
 ###Design Pages
-* [Spotmap - A spatial Tree](./Spotmap.md) - Basic notes
-* [Spot quests - Trees algorithm](./Spotquest.md) - Draft notes
-* [Contact formula](./Contactformula.md) - Draft notes
-* [Jote - Physical datum](./Jote.md) - Short notes
-* [Tempering velocity](./Tempering.md) - Stub note
+* [Spotmap - A spatial Tree](./spotmap) - Basic notes
+* [Spot quests - Trees algorithm](./spotquest) - Draft notes
+* [Contact formula](./contactformula) - Draft notes
+* [Jote - Physical datum](./jote) - Short notes
+* [Tempering velocity](./tempering) - Stub note
 
 ###Source code 
 

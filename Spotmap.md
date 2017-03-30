@@ -1,4 +1,4 @@
-### spotmap.js
+### figment/spotmap.js
 
 [Live view](https://strainer.github.io/fancy#09pau_spots "Demo")
 
@@ -21,14 +21,14 @@ These 6 flat arrays are enough to conveniently encode any viable hierarchy
 of spots.
 
  1. One sorted list of all items:
-  - `delineation_sequence[item_ix]      //a list of item indices`
+    * `delineation_sequence[item_ix]      //a list of item indices`
  2. One collection of spot records:
 
-  - `spot.dln_anchor[spot_ix] //start of spots items in delin_seq`
-  - `spot.dln_span[spot_ix]   //number of spots items (optional) `
-  - `spot.parent[spot_ix]     //ix of parent spot                `
-  - `spot.firstchild[spot_ix] //ix of first child spot           `
-  - `spot.depth[spot_ix]      //used in maintenance              `
+    * `spot.dln_anchor[spot_ix] //start of spots items in delin_seq`
+    * `spot.dln_span[spot_ix]   //number of spots items (optional) `
+    * `spot.parent[spot_ix]     //ix of parent spot                `
+    * `spot.firstchild[spot_ix] //ix of first child spot           `
+    * `spot.depth[spot_ix]      //used in maintenance              `
 	 
 Any spot can link any number of child spots and items. Each spot also 
 has computed and stored spatial bounds (high and low)
@@ -37,7 +37,7 @@ initial 'loading' of the Tree (creating a fresh hierarchy) and they need
 to be refreshed in use. spot.depth of each spot is recorded to assist
 the recurrent task of refreshing spots measurements.
 
-#### Visualisation of Spot index hierarchy
+### Visualisation of Spot index hierarchy
 
 A small debug chart of the order of spot indices, printed as chars
 '1' to 'G', horizontally along the delineation_sequence and 
@@ -53,14 +53,14 @@ in 43 spots ("1" to "G").
        dddde                                     
        fffg                                      
 ```
-Notes
-* In use 1000s of items may be packed into 1000s of spots
+#### Notes
 * The Root spot '1' includes all items.
+* In practice 1000s of items may be packed into 1000s of spots
 * The indices of the spots **under** any 'trunk' form (*usefuly*) a single unbroken sequence that starts with the trunks firstchild index, and ends on the last spot which does not have trunk as an ancestor - (or on the last spot whose parent is a sibling of the trunk, or with some other quick trick...)
-* Also a *single unbroken sequence* in the 'delineation_sequence' is what defines the individual items of each spot, from spot.dln_anchor to there+spot.dln_span ( or to spot.dln_anchor[i+1] )
-*Fast memory efficent operations are enbled by the implicit ordering of spots relationships by spots index, and of items relationships to multiple spots via start and end pointers to the 'sorted-by-spot-nest' delineation_sequence.
+* Also a *single unbroken sequence* in the 'delineation_sequence' is what defines the individual items of each spot: from spot.dln_anchor to there+spot.dln_span ( or to spot.dln_anchor[i+1] )
+* Fast memory efficent operations are possible by the implicit ordering of spots relationships by spots index, and of items relationships to multiple spots via pointers to the 'sorted-by-spot-nest' delineation_sequence.
 
-#### Partial reloading
+### Partial reloading
 
 With knowing the unbroken index-range under any spot, it is possible to 'reload' spots in place with up to the same number of child spots.
 
@@ -79,11 +79,11 @@ Partial spotmap reloading is not implemented yet. Bulk loading is adequately qui
 4. Each child-spot's records include its "dln_anchor" and span.
 5. Spots are surveyed and sorted into 'kid spots' in the dln_sequence, and every spots details are recursively written in the spot record to point to their dln_span. When a kid spot is small enough, it is not further divided, these last spots are 'leaf' nodes.
 
-###Uses of spotmap
+### Uses of spotmap
 
 [Spotquests](./spotquest) page describes a use of spotmap.
 
-#### Tail Notes...
+### Tail Notes...
 
 Spots do not all need subdivided by the same critera. The first division of the root spot
 may be ordered by speed, thus creating fast changing spots and isolating slow changing or nearly static spots. The fast changing spots then can be reloaded (resurveyed) in place more often than slow changing spots, increasing maintenance efficiency. 
