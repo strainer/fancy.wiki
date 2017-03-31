@@ -5,7 +5,7 @@
 'Spotmap' is a spatial indexing data structure which was developed from scratch for this project. In technical terms spotmap seems to be an "R-Tree class" structure, but this author does not know if its 'indexing scheme' has been described before.
 
 
-### Common basic terms to describe 'data trees':
+### Common basic terms to describe data trees:
 
 * **tree** - A data structure which is essentially like a linked list, except items can have *multiple links* able to branch out in one direction to create a tree like graph, with a single root and multiple ends or 'leaf nodes'. 
 
@@ -20,7 +20,7 @@
 
 Details of how in practice 'nodes, keys and degrees' are stored or encoded , could be said to describe the *indexing scheme* of a tree. eg. the keys of each node could be stored in flat arrays of fixed size or in dynamically sized linked lists, they could be linked only to leaf nodes, or to every node -there are many possibilities.  
 
-### The Metadata
+### The metadata
 
 Additional information can be calculated and attached to nodes, such as the cost of all the 'keys' of each node, the heaviest key in a node, or the 'bounding box' of each node in space. Such *metadata* relates to the trees purpose and often to how it is named, but it is rather detatchable from the trees essential framework. For example, spotmap's nodes each store 'bounding box values' ( for informing spatial queries ) which seems to make it generally an "R-tree", however its indexing scheme and core implementation could be just as suitable for indexing other, non-spatial objects, like files and directories. 
 
