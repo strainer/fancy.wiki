@@ -18,9 +18,13 @@
 
 ### The indexing scheme
 
-Details of how in practice 'nodes, keys and degrees' are stored or encoded , could be said to describe the *indexing scheme* a tree. eg. the keys of each node could be stored in flat arrays of fixed size or in dynamically sized linked lists, they could be linked only to leaf nodes, or to every node -there are many possibilities.  
+Details of how in practice 'nodes, keys and degrees' are stored or encoded , could be said to describe the *indexing scheme* of a tree. eg. the keys of each node could be stored in flat arrays of fixed size or in dynamically sized linked lists, they could be linked only to leaf nodes, or to every node -there are many possibilities.  
 
-Additional information can be calculated and attached to nodes, such as the cost of all the 'keys' of each node, the heaviest key in a node, or the 'bounding box' of each node in space. Such metadata relates to the trees purpose and often to how it is named, but it is rather detatchable from the trees essential framework. For example, spotmap's nodes (called *spots*) each store 'bounding box values' ( for providing spatial queries ) which seems to make it generally an "R-tree", however its indexing scheme and core implementation could be just as suitable for indexing other, non-spatial objects, like files and directories. The common naming of 'Trees' as B-,B+,B*,R-,R+,R*,S- ...-trees, seems a bit problematic, anyhow, so... 
+### Metadata
+
+Additional information can be calculated and attached to nodes, such as the cost of all the 'keys' of each node, the heaviest key in a node, or the 'bounding box' of each node in space. Such *metadata* relates to the trees purpose and often to how it is named, but it is rather detatchable from the trees essential framework. For example, spotmap's nodes each store 'bounding box values' ( for informing spatial queries ) which seems to make it generally an "R-tree", however its indexing scheme and core implementation could be just as suitable for indexing other, non-spatial objects, like files and directories. 
+
+It may be confusing that adhoc named types of data trees (eg. B-,B+,B*,R-,R+,R*,S-,etc..) are associated with their metadata/purpose besides their essential referencing framework. Anyhow, so... 
 
 ## Characteristics of Spotmap's indexing scheme:
 
