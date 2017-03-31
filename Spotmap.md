@@ -2,35 +2,38 @@
 
 ![Nested boxes](https://github.com/strainer/fancy/blob/gh-pages/wiki/spotmapsm.jpg)
 
-'Spotmap' is a spatial indexing data structure which was developed from scratch for this project. In technical terminology spotmap seems to be an "R-Tree class" structure, but this author does not know at time of writing if its 'indexing scheme' has been described before.
+'Spotmap' is a spatial indexing data structure which was developed from scratch for this project. In technical terms spotmap seems to be an "R-Tree class" structure, but this author does not know if its 'indexing scheme' has been described before.
 
-#### Common basic terms to describe 'data trees':
 
-**tree** - A data structure which is essentially like a linked list, except items can have *multiple links* able to branch out in one direction to create a tree like graph, with a single root and multiple ends or 'leaf nodes'. 
+### Common basic terms to describe 'data trees':
 
-**node** - The records in a 'tree' which are each linked to a parent record and can each link to multiple child records.
+* **tree** - A data structure which is essentially like a linked list, except items can have *multiple links* able to branch out in one direction to create a tree like graph, with a single root and multiple ends or 'leaf nodes'. 
 
-**key** - As well as linking to each other, nodes link to external targets (which their trees purpose is to index) These can be anything: files, particles, readings etc. These references (which are distinct from internal node links) can be called 'keys'.
+* **node** - The records in a 'tree' which are each linked to a parent record and can each link to multiple child records.
 
-**degree** - the links of nodes to their child nodes, can be known as their 'degrees'.
+* **key** - As well as linking to each other, nodes link to external targets (which their trees purpose is to index) These can be anything: files, particles, readings etc. These references (which are distinct from internal node links) can be called 'keys'.
+
+* **degree** - the links of nodes to their child nodes, can be known as their 'degrees'.
+
 
 ### The indexing scheme
 
 Details of how in practice 'nodes, keys and degrees' are stored or encoded , could be said to describe the *indexing scheme* a tree. eg. the keys of each node could be stored in flat arrays of fixed size or in dynamically sized linked lists, they could be linked only to leaf nodes, or to every node -there are many possibilities.  
 
-Additional information can be calculated and attached to nodes, such as the summed price of all the 'keys' of each node, the heaviest key in a node, or the 'bounding box' of each node in space. This extra information relates to the Trees purpose and often to how it is named, but it is rather detatchable from the trees essential framework. For example, spotmap's nodes (called *spots*) each store 'bounding box values' ( for providing spatial queries ) which seems to make it generally an "R-tree", however its indexing scheme and core implementation could be just as suitable for indexing other, non-spatial objects, like files and directories. The common naming of 'Trees' as B-,B+,B*,R-,R+,R*,S- ...Trees, seems a bit problematic. 
+Additional information can be calculated and attached to nodes, such as the cost of all the 'keys' of each node, the heaviest key in a node, or the 'bounding box' of each node in space. Such metadata relates to the trees purpose and often to how it is named, but it is rather detatchable from the trees essential framework. For example, spotmap's nodes (called *spots*) each store 'bounding box values' ( for providing spatial queries ) which seems to make it generally an "R-tree", however its indexing scheme and core implementation could be just as suitable for indexing other, non-spatial objects, like files and directories. The common naming of 'Trees' as B-,B+,B*,R-,R+,R*,S- ...-trees, seems a bit problematic, anyhow, so... 
 
-## Spotmap's indexing scheme
+## Characteristics of Spotmap's indexing scheme:
 
-* Is not inherently 'self balancing'. 
-
-* Has no constraints on number of node degrees or keys or depth, due to 'implicit encoding' of these properties. 
+* It has no constraints on number of node degrees or keys or depth, due to 'implicit encoding' of these properties. 
 
 * Node relations and content (degrees and keys) are defined by about 5 pointers per node, and by one sorted-list shared between all nodes.
 
 * Nodes keys are always 100% packed (implied).
 
 * Node 'degrees' (children) are also implied, but can be padded to allow insertions without record shifting. 
+
+* It is not inherently 'self balancing'. 
+
 
 ### Spotmaps tree as an SOC (Structure of Arrays)
 
@@ -106,7 +109,8 @@ Partial spotmap reloading is not implemented yet. Bulk loading is adequately qui
 
 [**Spotquest notes**](./spotquest) describes a use of spotmap.
 
-#### Tail Notes...
+
+### Tail Notes...
 
 * Sourcefile: [figment/spotmap.js](https://github.com/strainer/fancy/blob/master/figment/spotmap.js) (sorry this file is currently very messy)
 
