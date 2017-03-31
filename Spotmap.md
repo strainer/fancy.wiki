@@ -2,32 +2,51 @@
 
 ![Nested boxes](https://github.com/strainer/fancy/blob/gh-pages/wiki/spotmapsm.jpg)
 
-This 'spotmap' is an example of a "B-tree class" data structure which 
-indexes items, groups and subgroups of items, by their relations in multiple dimensions
-such as space and/or velocity,acceleration,etc.
+'Spotmap' is a spatial indexing data structure which was developed from scratch for this project. In technical terminology spotmap seems to be an "R-Tree class" structure, but this author does not know at time of writing if its 'indexing scheme' has been described before.
 
-* It is a combination of references to enable fast discovery of all the items within some measure of another item or 'spot'.
+#### Common basic terms to describe 'data trees':
 
-* It enables fast discovery of the particular 'spots' (nodes/groups) which particular items are present in. (All items are present in the root spot, fewer in 'trunk' and 'branch' spots and least items in terminating 'leaf' spots)
+**tree** - A data structure which is essentially like a linked list, except items can have *multiple links* able to branch out in one direction to create a tree like graph, with a single root and multiple ends or 'leaf nodes'. 
 
-* Spotmap allows quick traversal of the hierarchy of all spots 
-( quick discerning of each spots parent_spot and child_spots )
+**node** - The records in a 'tree' which are each linked to a parent record and can each link to multiple child records.
 
-### Spotmap as an SOC (Structure of Arrays)
+**key** - As well as linking to each other, nodes link to external targets (which their trees purpose is to index) These can be anything: files, particles, readings etc. These references (which are distinct from internal node links) can be called 'keys'.
+
+**degree** - the links of nodes to their child nodes, can be known as their 'degrees'.
+
+### The indexing scheme
+
+Details of how in practice 'nodes, keys and degrees' are stored or encoded , could be said to describe the *indexing scheme* a tree. eg. the keys of each node could be stored in flat arrays of fixed size or in dynamically sized linked lists, they could be linked only to leaf nodes, or to every node -there are many possibilities.  
+
+Additional information can be calculated and attached to nodes, such as the summed price of all the 'keys' of each node, the heaviest key in a node, or the 'bounding box' of each node in space. This extra information relates to the Trees purpose and often to how it is named, but it is rather detatchable from the trees essential framework. For example, spotmap's nodes (called *spots*) each store 'bounding box values' ( for providing spatial queries ) which seems to make it generally an "R-tree", however its indexing scheme and core implementation could be just as suitable for indexing other, non-spatial objects, like files and directories. The common naming of 'Trees' as B-,B+,B*,R-,R+,R*,S- ...Trees, seems a bit problematic. 
+
+## Spotmap's indexing scheme
+
+* Is not inherently 'self balancing'. 
+
+* Has no constraints on number of node degrees or keys or depth, due to 'implicit encoding' of these properties. 
+
+* Node relations and content (degrees and keys) are defined by about 5 pointers per node, and by one sorted-list shared between all nodes.
+
+* Nodes keys are always 100% packed (implied).
+
+* Node 'degrees' (children) are also implied, but can be padded to allow insertions without record shifting. 
+
+### Spotmaps tree as an SOC (Structure of Arrays)
 
 The following 6 flat arrays are enough to conveniently encode 
-any viable hierarchy of spots in:
+any viable hierarchy of spots:
 
-One sorted-list of all items:
-```javascript
-  delineation_sequence[item_ix]  //a list of item indices
+One sorted-list of all items
+```c
+  delineation_sequence[item_ix]  //a list of key indices
 ```
-One collection of spot records:
-```javascript
-  spot.dln_anchor[spot_ix] //start of items in delin_sequence
-  spot.dln_span[spot_ix]   //number of spots items (optional) 
-  spot.parent[spot_ix]     //ix of parent spot                
-  spot.firstchild[spot_ix] //ix of first child spot           
+One collection of spot records
+```c
+  spot.dln_anchor[spot_ix] //start of keys in delin_sequence
+  spot.dln_span[spot_ix]   //number of spots keys (optional) 
+  spot.parent[spot_ix]     //index of parent spot                
+  spot.firstchild[spot_ix] //index of *first child* spot           
   spot.depth[spot_ix]      //used in maintenance              
 ```	 
 Any spot can link any number of child spots and items. Each spot also 
@@ -37,7 +56,7 @@ initial 'loading' of the Tree (creating a fresh hierarchy) and they need
 to be refreshed in use. spot.depth of each spot is recorded to assist
 the recurrent task of refreshing spots measurements.
 
-### Visualising Spotmaps index hierarchy
+## Visualising Spotmaps node index hierarchy
 
 A debug logging function was made to examine spotmaps
 referencing. Here Spots indices are printed as chars '1' to 'G', 
@@ -58,7 +77,7 @@ in 43 spot records ("1" to "G").
 * The Root spot '1' includes all items.
 * In practice 1000s of items may be packed into 1000s of spots
 * The indices of the spots *under* any 'trunk' form a single unbroken sequence that starts with the trunks firstchild index, and ends on the last spot which does not have trunk as an ancestor - (or on the spot before the next spot whose parent is a sibling of the trunk, {next cousin?} or with some other quick trick...)
-* Also a *single unbroken sequence* in the 'delineation_sequence' is what defines the individual items of each spot: from spot.dln_anchor to there+spot.dln_span ( or to spot.dln_anchor[i+1] )
+* Also a *single unbroken sequence* in the 'delineation_sequence' is what defines the individual items of each spot: from spot.dln_anchor to there+spot.dln_span ( or to spot.dln_anchor[i+1] ... )
 * Fast memory efficent operations are possible by this implicit ordering of spots relationships by spots index, and of items relationships to multiple spots via pointers to the 'sorted-by-spot-nest' delineation_sequence.
 
 
@@ -89,10 +108,9 @@ Partial spotmap reloading is not implemented yet. Bulk loading is adequately qui
 
 #### Tail Notes...
 
-* Sourcefile: [figment/spotmap.js](https://github.com/strainer/fancy/blob/master/figment/spotmap.js)
+* Sourcefile: [figment/spotmap.js](https://github.com/strainer/fancy/blob/master/figment/spotmap.js) (sorry this file is currently very messy)
 
-* Spots do not all need subdivided by the same critera. The first division of the root spot
-may be ordered by speed, thus creating fast changing spots and isolating slow changing or nearly static spots. The fast changing spots then can be reloaded (resurveyed) in place more often than slow changing spots, increasing maintenance efficiency. 
+* Spots do not all need subdivided by the same critera. The first division of the root spot may be ordered by 'keys' velocity, thus creating fast changing spots and isolating slow changing or nearly static spots. The fast changing spots then can be reloaded (resurveyed) in place more often than slow changing spots, increasing maintenance efficiency. 
 A scheme to combine cyclic reloading of top 'trunk' spots is designed...
 
 * In the normal run of things, spots do not need reloaded/resurveyed very often.
