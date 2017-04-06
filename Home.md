@@ -1,12 +1,13 @@
 ## Welcome to the Fancy wiki!
 
-Here are some notes on this projects design 
+*Here are some notes on this projects design*
 
 Fancy is a physics simulation project which has been developed as a private hobby, in a 'from the ground up' manner without researching the common art of physics simulation. 
 
 The projects condition is currently chaotic but improving...
 
 ### Design Pages
+
 * [Spotmap - A spatial Tree](./spotmap) - Basic notes
 * [Spot quests - Trees algorithm](./spotquest) - Draft notes
 * [Contact formula](./contactformula) - Draft notes
@@ -23,3 +24,4 @@ in a plane or randomised spherical area around an attractor.
 
 `threeJS` library is used to handle all rendering
 
+to be con...
