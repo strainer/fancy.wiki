@@ -5,29 +5,29 @@
 'Spotmap' is a spatial indexing design developed from scratch for this project. In technical terms spotmap seems to involve an "R-Tree class" structure, it is not known if it has been described before.
 
 
-### Tree Abstract Data Type Terminology:
+### Abstract Data Type: Tree Terminology:
 
-* **tree** - A data structure which is essentially like a linked list, except items can have *multiple links* to create a tree like graph, with a single root and multiple ends or 'leaf nodes'. 
+* **tree** - A data structure essentially like a linked list, except items can have *multiple links* creating a tree like graph, with a single root and multiple ends or 'leaf nodes'. 
 
 * **nodes** - The records in a 'tree' which are each linked to a parent record and can each link to multiple child records.
 
-* **edges** - Nodes links to each other.
+* **edges** - Links between nodes.
 
-* **keys** - Nodes links to data which their trees purpose is to index. These can be anything: files, particles, characters, genes, readings etc. These references (which are distinct from internal node-to-node links/edges) can be called 'keys'.
+* **keys** - Nodes links to data which their trees purpose is to index. These can be anything: files, particles, characters, genes, readings etc. These references are distinct from edges (internal node-to-node links) They can be known as 'keys'.
 
 
 ### Indexing scheme and metadata
 
-The details of how 'nodes, keys and edges' are stored or encoded could be said to describe the *indexing scheme* of a trees design. For example the keys of each node could be stored in flat arrays of fixed size or in dynamically sized linked lists, they could be linked only to leaf nodes, or to every node. 
+The details of how 'nodes, edges and keys' are stored or encoded could be said to describe the *indexing scheme* of a trees design. For example the keys of each node could be stored in arrays of fixed size or in dynamically sized lists, they could be linked only to leaf nodes, or to every node. 
 
-Beside the trees indexing data/scheme, key metadata relating to the trees purpose can be attached to nodes. Spotmap's nodes each store 'bounding box values' ( for informing spatial queries ) which seems to make it generally an "R-tree", however its indexing scheme and core implementation could be just as suitable for indexing other non-spatial information, like files and directories.
+Metadata about the keys can be attached to nodes. Spotmap's nodes each store 'bounding box values' ( for informing spatial queries ) which seems to make it generally an "R-tree", however its indexing scheme and core implementation could be just as suitable for indexing non-spatial information, like files and directories.
 
 
 ## Characteristics of Spotmap's indexing scheme:
 
-* Unusually; it has no constraints on number of node edges/degrees or keys or depth, due to 'implicit encoding' of these properties. 
+* Unusually; it has minimal constraints on number of node edges or keys or depth, due to *implicit encoding* of these properties. 
 
-* Node relations and content (edges and keys) are defined by about 5 pointers per node, and by one sorted-list of all key items shared between all nodes.
+* Node relations and content (edges and keys) are defined by about 5 pointers per node, and by one sorted-list of all key items which is shared between all nodes.
 
 * Key data is effectively 100% packed (it is implied in the sorted-list order).
 
@@ -38,7 +38,7 @@ Beside the trees indexing data/scheme, key metadata relating to the trees purpos
 
 ### Spotmaps tree as an SOC (Structure of Arrays)
 
-The following 6 flat arrays can encode any viable hierarchy of spots:
+The following 6 flat arrays can encode any tree hierarchy of spots:
 
 One sorted-list of all items:
 ```c
@@ -62,11 +62,11 @@ the recurrent task of refreshing spots measurements.
 
 ## Visualising Spotmaps node index hierarchy
 
-A debug logging function was made to examine spotmaps
-referencing. Here Spot ids are printed as chars "1" to "G", 
+A logging function was made to examine spotmaps internal
+references. Here Spot ids are printed as chars "1" to "G", 
 horizontally along the order of the delineation_sequence and 
-down through spot-nesting-level, pertaining to 50 keys/items  
-(across) in 43 spot records ("1" to "G") in this example:
+down through spot-nesting-depth. In this example 50 keys/items  
+(across) in 43 spot records ("1" to "G") :
 ```
 <---- length of delineation_seq (total keys) --->
 1111111111111111111111111111111111111111111111111
@@ -79,12 +79,12 @@ down through spot-nesting-level, pertaining to 50 keys/items
 ```
 #### Notes
 * The Root spot '1' includes all keys. Spot 2 includes 16 keys, etc...
-* The ids of the spots increment in the order which they are recursively split into
+* The ids of the spots increase in the order in which they were recursively split into
 sub-spots.
-* The ids of the spots *under* any parent or 'trunk' form a single unbroken sequence that starts with the trunks firstchild id, and ends on the last spot which does not have trunk as an ancestor - (or on the spot before the next spot whose parent is a sibling of the trunk, {next cousin?} or with some other quick trick...)
+* The ids of the spots *under* any parent or 'trunk' node, form a single unbroken sequence that starts with the trunks firstchild id, and ends on the last spot which does not have trunk as an ancestor - (or on the spot before the next spot whose parent is a sibling of the trunk, or with some other quick trick...)
 * A *single unbroken sequence* in the 'delineation_sequence' is what defines the individual items of each spot: from spot.dln_anchor to +spot.dln_span ( or to spot.dln_anchor[i+1] ... )
 * Fast memory efficent operations are possible by this implicit ordering of spots relationships by spots id, and of items relationships to multiple spots via pointers to the 'sorted-by-spot-nest' delineation_sequence.
-* In practice 1000s of items may be packed into 1000s of spots
+* In practice 1000s of keys may be linked by 1000s of spots
 
 
 ### Node Subdivision
@@ -100,7 +100,7 @@ into heirarchy of tree nodes has generally been called 'bulk loading' in physics
 1. Spotmap does a sweep of all 'jotes' (particles) to create the root spot and to intialise an unsorted list of jotes, which becomes the `delineation_sequence` once it is sorted into the order which the spots are nested in.
 2. The root spot (and every following spot) is then surveyed to split it into 'child spots'.
 3. The jote-ids in the delineation-sequence are sorted into the series of the child-spots.
-4. Each child-spot's records include its "dln_anchor" and span.
+4. Each child-spot's records include its 'dln_anchor' and 'dln_span'.
 5. Spots are surveyed and sorted into 'kid spots' in the dln_sequence, and every spots details are recursively written in the spot record to point to their dln_span. When a kid spot is small enough, it is not further divided, these last spots are 'leaf' nodes.
 
 
@@ -114,19 +114,20 @@ by velocity, spots containing faster moving keys can be rebloomed more often on 
 just have their bounding boxes remeasured. 
 
 
-### Partial reloading
+### Fractional reloading
 
 With knowing the unbroken id-range under any spot, spots can be 'rebloomed' and written
 over the old record.
 
-* If less spot_ids are used, the id records of the unused are tagged as invalid.
+* If less spot_ids are used, the id records of the unused are tagged as invalid by setting their spot.parent to 0.
 * If more spot_ids are necessary, a sufficient gap in the id-sequence is made with a shift of all subsequent spots elements and adjustment of spots child and parent values which are past the gap range.
 
-Partial spotmap reloading is implemented. The whole scheme is laborous to describe fully, here is a casual summary:
+Fractional spotmap reloading is implemented. The whole scheme is laborous to describe fully, here is a summary in haste:
+
 * The 'bloom ids' under each 'velocity trunk' generally pad themselves to about
-150% of the running average size of a 'trunk-bloom'
-* On some frames adjacent 'velocity trunks' are resplit together, allowing fast/slow
-keys to migrate to appropriate faster or slower velocity trunks.
+125% of the running average size of a 'trunk-bloom' (The more spots, the less
+bloom-size variance and less padding is necessary)
+* On some update frames, adjacent 'velocity trunks' are *resplit together*, allowing faster and slower keys to migrate through the order of faster or slower velocity trunks.
 * Velocity trunks need rebloomed by space after 'rebudding' by velocity.
 * On some frames the only update is the fastest velocity trunk is rebloomed by space.  
 * 1/10th or 1/5th of the spotmap is effectively revised/reloaded/rebloomed on every frame.
@@ -134,7 +135,7 @@ keys to migrate to appropriate faster or slower velocity trunks.
 their bounding-box info - this does not involve regraphing the tree, it just involves
 navigating the existing tree. 
 
-In this [spotmap rendering](https://strainer.github.io/fancy#09pau_spots) it is possible to observe that the spots containing the fast moving particles in the center of the system are remapped much more often than those slower particles. Note that the spots rendering is somewhat delayed by subframe rendering, so particles can appear to move outside their spots, but they dont in practice.
+In this [spotmap rendering](https://strainer.github.io/fancy#09pau_spots) it is possible to observe that the spots containing the fast moving particles in the center of the system are remapped much more often than those slower particles. The spots rendering is somewhat delayed so particles can appear to move outside their spots, but they dont in practice.
 
 
 ### Uses of spotmap
@@ -150,3 +151,5 @@ In this [spotmap rendering](https://strainer.github.io/fancy#09pau_spots) it is 
 
 * In the normal run of things, spots do not need reloaded/resurveyed very often.
 They do need *remeasured* every model update cycle...
+
+* For ideal performance leaf nodes could cluster more efficiently than the present method (simple subdivision by spatial grid until leaf node size is achieved). A method to split nodes of intermediate size into clustered leaf nodes is half developed.
