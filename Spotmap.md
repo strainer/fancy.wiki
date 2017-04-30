@@ -2,30 +2,31 @@
 
 ![Nested boxes](https://github.com/strainer/fancy/blob/gh-pages/wiki/spotmapsm.jpg)
 
-'Spotmap' is a spatial indexing design developed from scratch for this project. In technical terms spotmap seems to involve an "R-Tree class" structure, it is not known if it has been described before.
+'Spotmap' is a spatial index developed from scratch for this project. It came about after very much pondering for a way to efficiently reference recursively nested groups of particles, and while it was being constructed it was considered basically as a kind of *complex linked list*. 
 
+To try and write-up 'spotmap' I have done some related reading and found the "Trees" abstract-data-type much discussed. There seems to be some classificiation jam involving overlapping specific and general examples of tree types, which I am not well placed to navigate or untangle, but some basic tree terminology should be very helpful...
 
-### Abstract Data Type: Tree Terminology:
+### Terminology for Tree Graphs / Abstract Data Structures 
 
 * **tree** - A data structure essentially like a linked list, except items can have *multiple links* creating a tree like graph, with a single root and multiple ends or 'leaf nodes'. 
 
 * **nodes** - The records in a 'tree' which are each linked to a parent record and can each link to multiple child records.
 
-* **edges** - Links between nodes.
+* **edges** - The links between nodes.
 
-* **keys** - Nodes links to data which their trees purpose is to index. These can be anything: files, particles, characters, genes, readings etc. These references are distinct from edges (internal node-to-node links) They can be known as 'keys'.
+* **keys** - Nodes links to data which their trees purpose is to index. These can be anything: files, particles, text characters, genes or readings. These references to data are distinct from edges (the internal node-to-node links) They may be known as 'keys'.
 
 
 ### Indexing scheme and metadata
 
-The details of how 'nodes, edges and keys' are stored or encoded could be said to describe the *indexing scheme* of a trees design. For example the keys of each node could be stored in arrays of fixed size or in dynamically sized lists, they could be linked only to leaf nodes, or to every node. 
+The details of how 'nodes, edges and keys' are stored or encoded are considered here as the *indexing scheme* of a trees design. For example the keys of each node could be stored in arrays of fixed size or in dynamically sized lists, or they could be linked only to leaf nodes, or to every node. 
 
 Metadata about the keys can be attached to nodes. Spotmap's nodes each store 'bounding box values' ( for informing spatial queries ) which seems to make it generally an "R-tree", however its indexing scheme and core implementation could be just as suitable for indexing non-spatial information, like files and directories.
 
 
 ## Characteristics of Spotmap's indexing scheme:
 
-* Unusually; it has minimal constraints on number of node edges or keys or depth, due to *implicit encoding* of these properties. 
+* It has minimal constraints on number of node edges or keys or depth, due to *implicit encoding* of these properties. 
 
 * Node relations and content (edges and keys) are defined by about 5 pointers per node, and by one sorted-list of all key items which is shared between all nodes.
 
@@ -33,7 +34,7 @@ Metadata about the keys can be attached to nodes. Spotmap's nodes each store 'bo
 
 * Edge information (children pointers) is also implied, but can also be padded to allow insertions into the address sequence without record shifting. 
 
-* Spotmap is not inherently 'self balancing'. 
+* Spotmap is not inherently 'self balancing' (a capability of some tree designs). 
 
 
 ### Spotmaps tree as an SOC (Structure of Arrays)
@@ -92,7 +93,7 @@ sub-spots.
 Nodes can be subdivided into child nodes by any measure of their key data. In
 Spotmap, nodes are measured as 'spots' in 3d space with (the key data of) child nodes
 fitting inside their parents spot. The process of dividing and subdividing keys
-into heirarchy of tree nodes has generally been called 'bulk loading' in physics contexts. In spotmap the creation and attachment of each generation of child spots from a parent spot is called 'budding', the process of recursively 'budding' an 'ancestor' spot and all offspring until leaf nodes of certain size result is called 'blooming'.
+into heirarchy of tree nodes has generally been called 'bulk loading' in physics contexts. In spotmap the creation and linking of each level of child spots from a parent spot is called 'budding', the process of recursively 'budding' an 'ancestor' spot and all offspring until leaf nodes of certain size result is called 'blooming'.
 
 
 ### Standard Bulk Loading
