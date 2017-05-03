@@ -2,9 +2,9 @@
 
 ![Nested boxes](https://github.com/strainer/fancy/blob/gh-pages/wiki/spotmapsm.jpg)
 
-'Spotmap' is a spatial index developed from scratch for this project. It came about after very much pondering for a way to efficiently reference recursively nested groups of particles, and while it was being constructed it was considered basically as a kind of *complex linked list*. 
+'Spotmap' is a spatial index which I coded from scratch for this project, after much puzzling over how to efficiently index recursively nested groups of particles. While it was being constructed it was considered as basically a kind of *complex linked list* 
 
-To try and write-up 'spotmap' I have done some related reading and found the "Trees" abstract-data-type much discussed. There seems to be some classificiation jam involving overlapping specific and general examples of tree types, which I am not well placed to navigate or untangle, but some basic tree terminology should be very helpful...
+I have tried some reading on the "Trees" abstract-data-type to help grok 'spotmap'. There are many different perspectives to navigate, a mix of terms and definite glut of adhoc letter-named ("A/B/C..+Tree") classes and examples. However some basic 'data tree' terminology seems common and should be helpful to follow.
 
 ### Terminology for Tree Graphs / Abstract Data Structures 
 
@@ -85,20 +85,19 @@ sub-spots.
 * The ids of the spots *under* any parent or 'trunk' node, form a single unbroken sequence that starts with the trunks firstchild id, and ends on the last spot which does not have trunk as an ancestor - (or on the spot before the next spot whose parent is a sibling of the trunk, or with some other quick trick...)
 * A *single unbroken sequence* in the 'delineation_sequence' is what defines the individual items of each spot: from spot.dln_anchor to +spot.dln_span ( or to spot.dln_anchor[i+1] ... )
 * Fast memory efficent operations are possible by this implicit ordering of spots relationships by spots id, and of items relationships to multiple spots via pointers to the 'sorted-by-spot-nest' delineation_sequence.
-* In practice 1000s of keys may be linked by 1000s of spots
 
 
 ### Node Subdivision
 
-Nodes can be subdivided into child nodes by any measure of their key data. In
-Spotmap, nodes are measured as 'spots' in 3d space with (the key data of) child nodes
+Nodes can be subdivided into child nodes by any measure of their key data . The tree structure does not 'care' about why keys are separated into nodes and sub-nodes. In
+Spotmap, nodes are measured as 'spots' in 3D space with (the key data of) child nodes
 fitting inside their parents spot. The process of dividing and subdividing keys
-into heirarchy of tree nodes has generally been called 'bulk loading' in physics contexts. In spotmap the creation and linking of each level of child spots from a parent spot is called 'budding', the process of recursively 'budding' an 'ancestor' spot and all offspring until leaf nodes of certain size result is called 'blooming'.
+into heirarchy of tree nodes has been called 'bulk loading' in physics contexts. In spotmap the creation and linking of each level of child spots from a parent spot is called 'budding', the process of recursively 'budding' an 'ancestor' spot and all offspring until leaf nodes of certain size result is called 'blooming'.
 
 
 ### Standard Bulk Loading
 
-1. Spotmap does a sweep of all 'jotes' (particles) to create the root spot and to intialise an unsorted list of jotes, which becomes the `delineation_sequence` once it is sorted into the order which the spots are nested in.
+1. Spotmap does a sweep of all 'jotes' (particles) to create the root spot and to intialise an unsorted list of jotes, which becomes the `delineation_sequence` -once it is sorted into the order which the spots are nested in.
 2. The root spot (and every following spot) is then surveyed to split it into 'child spots'.
 3. The jote-ids in the delineation-sequence are sorted into the series of the child-spots.
 4. Each child-spot's records include its 'dln_anchor' and 'dln_span'.
@@ -120,7 +119,7 @@ just have their bounding boxes remeasured.
 With knowing the unbroken id-range under any spot, spots can be 'rebloomed' and written
 over the old record.
 
-* If less spot_ids are used, the id records of the unused are tagged as invalid by setting their spot.parent to 0.
+* If less spot_ids are used, the id records of the unused are tagged as inxvalid by setting their spot.parent to 0.
 * If more spot_ids are necessary, a sufficient gap in the id-sequence is made with a shift of all subsequent spots elements and adjustment of spots child and parent values which are past the gap range.
 
 Fractional spotmap reloading is implemented. The whole scheme is laborous to describe fully, here is a summary in haste:
