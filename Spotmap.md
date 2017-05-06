@@ -4,9 +4,9 @@
 
 'Spotmap' is a spatial index which I coded from scratch for this project, after much puzzling over how to efficiently index recursively nested groups of particles. While it was being constructed it was considered as basically a kind of *complex linked list* 
 
-I have tried some reading on the "Trees" abstract-data-type to help grok 'spotmap'. There are many different perspectives to navigate, a mix of terms and definite glut of adhoc letter-named ("A/B/C..+Tree") classes and examples. However some basic 'data tree' terminology seems common and should be helpful to follow.
+I have tried some reading on the "Trees" abstract-data-type to help discuss 'spotmap'. There are many different perspectives on data trees to navigate with a mixing of terms and definite glut of ad hoc letter-named classes and examples ("A/B/C..+Tree") . However some basic 'data tree' terminology seems common and should be helpful to follow.
 
-### Terminology for Tree Graphs / Abstract Data Structures 
+### Terminology for Tree Graphs
 
 * **tree** - A data structure essentially like a linked list, except items can have *multiple links* creating a tree like graph, with a single root and multiple ends or 'leaf nodes'. 
 
@@ -14,17 +14,17 @@ I have tried some reading on the "Trees" abstract-data-type to help grok 'spotma
 
 * **edges** - The links between nodes.
 
-* **keys** - Nodes links to data which their trees purpose is to index. These can be anything: files, particles, text characters, genes or readings. These references to data are distinct from edges (the internal node-to-node links) They may be known as 'keys'.
+* **keys** - Nodes links to data which their trees purpose is to index. These can be anything: files, particles, text characters, genes or readings. These references to data are distinct from edges (the internal node-to-node links) They may be best known as 'keys'.
 
 
-### Indexing scheme and metadata
+### Indexing Scheme and Metadata
 
 The details of how 'nodes, edges and keys' are stored or encoded are considered here as the *indexing scheme* of a trees design. For example the keys of each node could be stored in arrays of fixed size or in dynamically sized lists, or they could be linked only to leaf nodes, or to every node. 
 
 Metadata about the keys can be attached to nodes. Spotmap's nodes each store 'bounding box values' ( for informing spatial queries ) which seems to make it generally an "R-tree", however its indexing scheme and core implementation could be just as suitable for indexing non-spatial information, like files and directories.
 
 
-## Characteristics of Spotmap's indexing scheme:
+## Characteristics of Spotmap's Indexing Scheme:
 
 * It has minimal constraints on number of node edges or keys or depth, due to *implicit encoding* of these properties. 
 
@@ -61,7 +61,7 @@ to be refreshed in use. `spot.depth` of each spot is recorded to assist
 the recurrent task of refreshing spots measurements.
 
 
-## Visualising Spotmaps node index hierarchy
+## Visualising Spotmaps Node Index Hierarchy
 
 A logging function was made to examine spotmaps internal
 references. Here Spot ids are printed as chars "1" to "G", 
@@ -92,7 +92,7 @@ sub-spots.
 Nodes can be subdivided into child nodes by any measure of their key data . The tree structure does not 'care' about why keys are separated into nodes and sub-nodes. In
 Spotmap, nodes are measured as 'spots' in 3D space with (the key data of) child nodes
 fitting inside their parents spot. The process of dividing and subdividing keys
-into heirarchy of tree nodes has been called 'bulk loading' in physics contexts. In spotmap the creation and linking of each level of child spots from a parent spot is called 'budding', the process of recursively 'budding' an 'ancestor' spot and all offspring until leaf nodes of certain size result is called 'blooming'.
+into hierarchy of tree nodes has been called 'bulk loading' in physics contexts. In spotmap the creation and linking of each level of child spots from a parent spot is called 'budding', the process of recursively 'budding' an 'ancestor' spot and all offspring until leaf nodes of certain size result is called 'blooming'.
 
 
 ### Standard Bulk Loading
@@ -104,7 +104,7 @@ into heirarchy of tree nodes has been called 'bulk loading' in physics contexts.
 5. Spots are surveyed and sorted into 'kid spots' in the dln_sequence, and every spots details are recursively written in the spot record to point to their dln_span. When a kid spot is small enough, it is not further divided, these last spots are 'leaf' nodes.
 
 
-#### Budding by velocity
+#### Budding by Velocity
 
 In spotmap the first generation of nodes from the rootnode is divided by keys
 velocity, resulting in 10 spots with the fastest moving keys in the first
@@ -114,7 +114,7 @@ by velocity, spots containing faster moving keys can be rebloomed more often on 
 just have their bounding boxes remeasured. 
 
 
-### Fractional reloading
+### Fractional Reloading
 
 With knowing the unbroken id-range under any spot, spots can be 'rebloomed' and written
 over the old record.
@@ -130,12 +130,12 @@ bloom-size variance and less padding is necessary)
 * On some update frames, adjacent 'velocity trunks' are *resplit together*, allowing faster and slower keys to migrate through the order of faster or slower velocity trunks.
 * Velocity trunks need rebloomed by space after 'rebudding' by velocity.
 * On some frames the only update is the fastest velocity trunk is rebloomed by space.  
-* 1/10th or 1/5th of the spotmap is effectively revised/reloaded/rebloomed on every frame.
+* 1/10th or 1/5th of the spotmap is effectively reloaded/rebloomed on every frame.
 * All the valid spot records are quite quickly remeasured on every frame - to update
 their bounding-box info - this does not involve regraphing the tree, it just involves
 navigating the existing tree. 
 
-In this [spotmap rendering](https://strainer.github.io/fancy#09pau_spots) it is possible to observe that the spots containing the fast moving particles in the center of the system are remapped much more often than those slower particles. The spots rendering is somewhat delayed so particles can appear to move outside their spots, but they dont in practice.
+In this [spotmap rendering](https://strainer.github.io/fancy#09pau_spots) it is possible to observe that the spots containing the fast moving particles in the center of the system are remapped much more often than those slower particles. 
 
 
 ### Uses of spotmap
@@ -145,11 +145,6 @@ In this [spotmap rendering](https://strainer.github.io/fancy#09pau_spots) it is 
 
 ### Tail Notes...
 
-* Sourcefile: [figment/spotmap.js](https://github.com/strainer/fancy/blob/master/figment/spotmap.js) (this file is currently vvery messy)
-
-* Spots do not all need subdivided by the same critera. The first division of the root spot is ordered by the key datas velocity, thus creating fast changing spots and isolating slow changing or nearly static spots. The fast changing spots are reloaded (resurveyed) in place more often than slow changing spots, increasing maintenance efficiency. 
-
-* In the normal run of things, spots do not need reloaded/resurveyed very often.
-They do need *remeasured* every model update cycle...
+* Sourcefile: [figment/spotmap.js](https://github.com/strainer/fancy/blob/master/figment/spotmap.js) (this file is currently messy)
 
 * For ideal performance leaf nodes could cluster more efficiently than the present method (simple subdivision by spatial grid until leaf node size is achieved). A method to split nodes of intermediate size into clustered leaf nodes is half developed.
