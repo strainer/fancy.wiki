@@ -2,17 +2,17 @@
 
 ![Nested boxes](https://github.com/strainer/fancy/blob/gh-pages/wiki/spotmapsm.jpg)
 
-'Spotmap' is a spatial index which I coded from scratch for this project, after much puzzling over how to efficiently index recursively nested groups of particles. While it was being constructed it was considered as basically a kind of *complex linked list* 
+'Spotmap' is a kind of spatial index created for this project to efficiently index recursively nested groups of particles. It was designed as basically a kind of *complex linked list* and has become a "Tree" abstract-data-type. 
 
-I have tried some reading on the "Trees" abstract-data-type to help discuss 'spotmap'. There are many different perspectives on data trees to navigate with a mixing of terms and definite glut of ad hoc letter-named classes and examples ("A/B/C..+Tree") . However some basic 'data tree' terminology seems common and should be helpful to follow.
+There are many perspectives on data trees at large, with a mix of terms and definite glut of ad hoc letter-named classes and examples ("A/B/C..+Tree"). However some basic 'data tree' terminology seems like it should be helpful to follow:
 
 ### Terminology for Tree Graphs
 
-* **tree** - A data structure essentially like a linked list, except items can have *multiple links* creating a tree like graph, with a single root and multiple ends or 'leaf nodes'. 
+* **tree** - A data structure like a linked list, except items can have *multiple links* creating a tree like graph, with a single root and multiple ends or 'leaf nodes'. 
 
 * **nodes** - The records in a 'tree' which are each linked to a parent record and can each link to multiple child records.
 
-* **edges** - The links between nodes.
+* **edges** - The links between nodes. 
 
 * **keys** - Nodes links to data which their trees purpose is to index. These can be anything: files, particles, text characters, genes or readings. These references to data are distinct from edges (the internal node-to-node links) They may be best known as 'keys'.
 
