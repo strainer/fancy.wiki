@@ -2,9 +2,9 @@
 
 ![Nested boxes](https://github.com/strainer/fancy/blob/gh-pages/wiki/spotmapsm.jpg)
 
-'Spotmap' is a kind of spatial index created for this project to efficiently index recursively nested groups of particles. It was designed as basically a kind of *complex linked list* and has become a "Tree" abstract-data-type. 
+'Spotmap' is a kind of spatial index created for this project to efficiently index recursively nested groups of particles. It was designed as basically a kind of *complex linked list* and amounts to a "Tree" abstract-data-type. 
 
-There are many perspectives on data trees at large, with a mix of terms and definite glut of ad hoc letter-named classes and examples ("A/B/C..+Tree"). However some basic 'data tree' terminology seems like it should be helpful to follow:
+There are many perspectives on data trees at large, a mixture of terminology and definite glut of ad-hoc letter named classes and examples ("r-tree s-tree b-tree b+tree b*tree...etc"). However some basic 'data tree' terminology should be helpful to follow:
 
 ### Terminology for Tree Graphs
 
