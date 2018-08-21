@@ -2,13 +2,13 @@
 
 ![Nested boxes](https://github.com/strainer/fancy/blob/gh-pages/wiki/spotmapsm.jpg)
 
-'Spotmap' is created for this project as a kind of spatial index to efficiently link particles with smaller and smaller groups, which are recursively nested within each others spatial bounds. Spotmap was designed from scratch as essentially a complicated *linked list* and became a "tree" abstract-data-type with little idea of what that should generally entail. 
+'Spotmap' is created for this project as a kind of spatial index to efficiently link particles to smaller and smaller groups, which are recursively nested within each others spatial bounds. Spotmap was designed as essentially a complicated *linked list* with little idea of what a "tree" *abstract-data-type* should generally entail. 
 
-Numerous standard hierarchical tree data types have been written about and used, a mixture of terminology and somewhat ad-hoc range of names for variants can be found ("r-tree s-tree b-tree b+tree b*tree...etc"). Some basic 'data tree' terminology should be helpful to follow:
+Numerous standard examples of tree data types have been written about and used. A mixture of terminology and somewhat ad-hoc range of names for variants can be found ("r-tree s-tree b-tree b+tree b*tree...etc"). Some basic 'data tree' terminology should be helpful to follow:
 
 ### Terminology of Tree Graphs
 
-* **graph** - Mathematically speaking a 'graph' is like a wireframe representation of links between things. Spotmap could have been better named 'spotgraph'
+* **graph** - Mathematically speaking a 'graph' is like a wireframe representation of links between things.
 
 * **tree** - A data structure like a linked list, except items can have *multiple links* creating a tree shaped graph, having a single root and multiple ends or 'leaf nodes'. 
 
@@ -16,14 +16,14 @@ Numerous standard hierarchical tree data types have been written about and used,
 
 * **edges** - The links between nodes. 
 
-* **keys** - Nodes links to data which their trees purpose is to index for efficient searching. These can be anything: files, particles, text characters, genes or readings. These references to data are distinct from edges (the internal node-to-node links) They link the graph nodes to the raw data. They may be best known as 'keys'.
+* **keys** - The nodes links to data which their trees purpose is to index for efficient searching. These can be anything: files, particles, text characters, genes or readings. These references to data are distinct from edges (the internal node-to-node links) They link the graph nodes to the raw data. They may be best known as 'keys'.
 
 
 ### Indexing Scheme and Metadata
 
 The details of how to 'nodes, edges and keys' are stored or encoded are considered here as the *indexing scheme*. For example the keys of each node could be stored in fixed arrays or in dynamically sized lists, or they could be keyed only at the leaf nodes, or at every node. 
 
-Metadata about the keys can be attached to nodes. Spotmap's nodes each store 'bounding box values' ( to enable spatial queries ) which seems to make it generally an "R-tree", however its indexing scheme and core implementation could also be suitable for indexing non-spatial information, like files and directories. 
+Metadata about the keys which are grouped by a node can be attached to nodes. Spotmap's nodes each store 'bounding box values' which define the extents of the key datas location in space. This metadata enables the main purpose of the graph which is to accelerate spacial queries. This is the purpose of type of tree known as "R-tree", however spotmaps indexing scheme and core implementation could also be suitable for graphing non-spatial information, like files and directories. 
 
 The bounding box metadata on each of spotmaps nodes makes them conceptually a cuboid or 'spot' in 3d space. All data keyed by a node and all its child nodes exist within its spot in space.
 
