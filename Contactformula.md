@@ -2,9 +2,9 @@
 
 `times = ( +/-Sqrt( (d*d-P感)*V慎 + V感*V感 ) -V感 ) / V慎`
 
-Thanks to Joshua de Bellis who worked out this equation when I petitioned him (as a stranger in a library) with my tricky notes! He explained the trick was to think about Vectors. His solution equation is closely related to 'the raycasting formula' that is commonly used in raycasting and in collision detection programming, only it is more concise than commonly found.
+Thanks to one Joshua de Bellis who worked out this equation for me after I petitioned him randomly in a library - to look at my tricky notes! He explained the trick was to think about vectors. The solution which he generated using mathematica (the softwar) is closely related to 'the raycasting formula' commonly used in raycasting and in collision detection programming, only it is more concise than commonly described.
 
-I am far from fluency in the magic realm of vectors (and tensors) but here are some thoughts on the formula: 
+Here are my naive thoughts on the formula: 
 
 ``` 
 Expression: 

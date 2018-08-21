@@ -2,37 +2,41 @@
 
 ![Nested boxes](https://github.com/strainer/fancy/blob/gh-pages/wiki/spotmapsm.jpg)
 
-'Spotmap' is a kind of spatial index created for this project to efficiently index recursively nested groups of particles. It was designed as basically a kind of *complex linked list* and amounts to a "Tree" abstract-data-type. 
+'Spotmap' is created for this project as a kind of spatial index to efficiently link particles with smaller and smaller groups, which are recursively nested within each others spatial bounds. Spotmap was designed from scratch as essentially a complicated *linked list* and became a "tree" abstract-data-type with little idea of what that should generally entail. 
 
-There are many perspectives on data trees at large, a mixture of terminology and definite glut of ad-hoc letter named classes and examples ("r-tree s-tree b-tree b+tree b*tree...etc"). However some basic 'data tree' terminology should be helpful to follow:
+Numerous standard hierarchical tree data types have been written about and used, a mixture of terminology and somewhat ad-hoc range of names for variants can be found ("r-tree s-tree b-tree b+tree b*tree...etc"). Some basic 'data tree' terminology should be helpful to follow:
 
-### Terminology for Tree Graphs
+### Terminology of Tree Graphs
 
-* **tree** - A data structure like a linked list, except items can have *multiple links* creating a tree like graph, with a single root and multiple ends or 'leaf nodes'. 
+* **graph** - Mathematically speaking a 'graph' is like a wireframe representation of links between things. Spotmap could have been better named 'spotgraph'
+
+* **tree** - A data structure like a linked list, except items can have *multiple links* creating a tree shaped graph, having a single root and multiple ends or 'leaf nodes'. 
 
 * **nodes** - The records in a 'tree' which are each linked to a parent record and can each link to multiple child records.
 
 * **edges** - The links between nodes. 
 
-* **keys** - Nodes links to data which their trees purpose is to index. These can be anything: files, particles, text characters, genes or readings. These references to data are distinct from edges (the internal node-to-node links) They may be best known as 'keys'.
+* **keys** - Nodes links to data which their trees purpose is to index for efficient searching. These can be anything: files, particles, text characters, genes or readings. These references to data are distinct from edges (the internal node-to-node links) They link the graph nodes to the raw data. They may be best known as 'keys'.
 
 
 ### Indexing Scheme and Metadata
 
-The details of how 'nodes, edges and keys' are stored or encoded are considered here as the *indexing scheme* of a trees design. For example the keys of each node could be stored in arrays of fixed size or in dynamically sized lists, or they could be linked only to leaf nodes, or to every node. 
+The details of how to 'nodes, edges and keys' are stored or encoded are considered here as the *indexing scheme*. For example the keys of each node could be stored in fixed arrays or in dynamically sized lists, or they could be keyed only at the leaf nodes, or at every node. 
 
-Metadata about the keys can be attached to nodes. Spotmap's nodes each store 'bounding box values' ( for informing spatial queries ) which seems to make it generally an "R-tree", however its indexing scheme and core implementation could be just as suitable for indexing non-spatial information, like files and directories.
+Metadata about the keys can be attached to nodes. Spotmap's nodes each store 'bounding box values' ( to enable spatial queries ) which seems to make it generally an "R-tree", however its indexing scheme and core implementation could also be suitable for indexing non-spatial information, like files and directories. 
+
+The bounding box metadata on each of spotmaps nodes makes them conceptually a cuboid or 'spot' in 3d space. All data keyed by a node and all its child nodes exist within its spot in space.
 
 
 ## Characteristics of Spotmap's Indexing Scheme:
 
 * It has minimal constraints on number of node edges or keys or depth, due to *implicit encoding* of these properties. 
 
-* Node relations and content (edges and keys) are defined by about 5 pointers per node, and by one sorted-list of all key items which is shared between all nodes.
+* All node relations and content (edges and keys) are defined by about 5 pointers per node, and by one sorted-list of all key items which is shared between all nodes.
 
 * Key data is effectively 100% packed (it is implied in the sorted-list order).
 
-* Edge information (children pointers) is also implied, but can also be padded to allow insertions into the address sequence without record shifting. 
+* Edge information (children pointers) is also implied, but can also be padded to allow insertions into the address sequence without complex record shifting. 
 
 * Spotmap is not inherently 'self balancing' (a capability of some tree designs). 
 
@@ -45,18 +49,18 @@ One sorted-list of all items:
 ```c
   delineation_sequence[item_id] //sorted list of the keys ids
 ```
-One collection of spot records:
+A collection of spot records having these feilds:
 ```c
-  spot.dln_anchor[spot_id] //start of nodes keys in delin_seq
-  spot.dln_span[spot_id]   //number of spots keys (optional) 
+  spot.dln_anchor[spot_id] //start of nodes keys in delin_seq  
+  spot.dln_span[spot_id]   //number of spots keys (optional)  
   spot.parent[spot_id]     //id of parent spot                
   spot.firstchild[spot_id] //id of *first child* spot           
   spot.depth[spot_id]      //used in maintenance              
 ```	 
-Any spot can link any number of child spots and items. Each spot also 
+Any spot can link any number of child spots and items. Each spot also
 has computed and stored spatial bounds (high and low)
-and total mass and center of mass. These details are computed after 
-initial 'loading' of the Tree (creating a fresh hierarchy) and they need 
+and total mass and center of mass. These details are computed after
+initial 'loading' of the Tree (creating a fresh hierarchy) and they need
 to be refreshed in use. `spot.depth` of each spot is recorded to assist
 the recurrent task of refreshing spots measurements.
 
@@ -64,10 +68,10 @@ the recurrent task of refreshing spots measurements.
 ## Visualising Spotmaps Node Index Hierarchy
 
 A logging function was made to examine spotmaps internal
-references. Here Spot ids are printed as chars "1" to "G", 
-horizontally along the order of the delineation_sequence and 
-down through spot-nesting-depth. In this example 50 keys/items  
-(across) in 43 spot records ("1" to "G") :
+references. Here Spot ids are printed as chars "1" to "G",
+horizontally along the order of the delineation_sequence and
+down through spot-nesting-depth. In this example 50 key items
+(across) are contained by 43 spot records ("1" to "G") :
 ```
 <---- length of delineation_seq (total keys) --->
 1111111111111111111111111111111111111111111111111
@@ -80,8 +84,7 @@ down through spot-nesting-depth. In this example 50 keys/items
 ```
 #### Notes
 * The Root spot '1' includes all keys. Spot 2 includes 16 keys, etc...
-* The ids of the spots increase in the order in which they were recursively split into
-sub-spots.
+* The ids of the spots increase in the order in which they were recursively split into sub-spots.
 * The ids of the spots *under* any parent or 'trunk' node, form a single unbroken sequence that starts with the trunks firstchild id, and ends on the last spot which does not have trunk as an ancestor - (or on the spot before the next spot whose parent is a sibling of the trunk, or with some other quick trick...)
 * A *single unbroken sequence* in the 'delineation_sequence' is what defines the individual items of each spot: from spot.dln_anchor to +spot.dln_span ( or to spot.dln_anchor[i+1] ... )
 * Fast memory efficent operations are possible by this implicit ordering of spots relationships by spots id, and of items relationships to multiple spots via pointers to the 'sorted-by-spot-nest' delineation_sequence.
@@ -89,7 +92,7 @@ sub-spots.
 
 ### Node Subdivision
 
-Nodes can be subdivided into child nodes by any measure of their key data . The tree structure does not 'care' about why keys are separated into nodes and sub-nodes. In
+Nodes can be subdivided into child nodes by any measure of their key data - as the tree structure does not concern why keys are separated into nodes and sub-nodes. In
 Spotmap, nodes are measured as 'spots' in 3D space with (the key data of) child nodes
 fitting inside their parents spot. The process of dividing and subdividing keys
 into hierarchy of tree nodes has been called 'bulk loading' in physics contexts. In spotmap the creation and linking of each level of child spots from a parent spot is called 'budding', the process of recursively 'budding' an 'ancestor' spot and all offspring until leaf nodes of certain size result is called 'blooming'.
@@ -110,16 +113,15 @@ In spotmap the first generation of nodes from the rootnode is divided by keys
 velocity, resulting in 10 spots with the fastest moving keys in the first
 and slowest moving in the last. These 10 spots are subsequently 'bloomed'
 by space - subdivision by space is the purpose but by dividing a primary generation
-by velocity, spots containing faster moving keys can be rebloomed more often on subsequent frames, and spots containing slow moving keys can be kept and
-just have their bounding boxes remeasured. 
+by velocity, spots containing faster moving keys can be rebloomed more often on subsequent frames, and spots containing slow moving keys can be unaltered and
+just have their bounding boxes remeasured.
 
 
 ### Fractional Reloading
 
-With knowing the unbroken id-range under any spot, spots can be 'rebloomed' and written
-over the old record.
+With knowing the unbroken id-range under any spot, spots can be 'rebloomed' and written over the old record.
 
-* If less spot_ids are used, the id records of the unused are tagged as inxvalid by setting their spot.parent to 0.
+* If less spot_ids are used, the id records of the unused are tagged as invalid by setting their spot.parent to 0.
 * If more spot_ids are necessary, a sufficient gap in the id-sequence is made with a shift of all subsequent spots elements and adjustment of spots child and parent values which are past the gap range.
 
 Fractional spotmap reloading is implemented. The whole scheme is laborous to describe fully, here is a summary in haste:
@@ -130,7 +132,7 @@ bloom-size variance and less padding is necessary)
 * On some update frames, adjacent 'velocity trunks' are *resplit together*, allowing faster and slower keys to migrate through the order of faster or slower velocity trunks.
 * Velocity trunks need rebloomed by space after 'rebudding' by velocity.
 * On some frames the only update is the fastest velocity trunk is rebloomed by space.  
-* 1/10th or 1/5th of the spotmap is effectively reloaded/rebloomed on every frame.
+* 1/10th or 1/5th of the spotmap is effectively rebloomed on every frame.
 * All the valid spot records are quite quickly remeasured on every frame - to update
 their bounding-box info - this does not involve regraphing the tree, it just involves
 navigating the existing tree. 
