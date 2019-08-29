@@ -2,43 +2,43 @@
 
 ![Nested boxes](https://github.com/strainer/fancy/blob/gh-pages/wiki/spotmapsm.jpg)
 
-'Spotmap' is created for this project as a kind of spatial index to efficiently link particles to smaller and smaller groups, which are recursively nested within each others spatial bounds. Spotmap was designed as essentially a complicated *linked list* with little idea of what a "tree" *abstract-data-type* should generally entail. 
+'Spotmap' is made for this project as a kind of spatial index to efficiently link particles to smaller and smaller groups, which are recursively nested within each others spatial bounds. Spotmap was designed as essentially a complicated *linked list* without much idea of what a "tree" *abstract-data-type* should generally entail. 
 
-Numerous standard examples of tree data types have been written about and used. A mixture of terminology and somewhat ad-hoc range of names for variants can be found ("r-tree s-tree b-tree b+tree b*tree...etc"). Some basic 'data tree' terminology should be helpful to follow:
+A mixture of terminology and a somewhat ad-hoc range of names exists for examples of tree data types ("r-tree s-tree b-tree b+tree b*tree...etc"). Some basic 'data tree' terminology is helpful to share:
 
 ### Terminology of Tree Graphs
 
-* **graph** - Mathematically speaking a 'graph' is like a wireframe representation of links between things.
+* **graph** - A 'graph' is like a wireframe representation of links between things. (From mathematics 'graph theory')
 
-* **tree** - A data structure like a linked list, except items can have *multiple links* creating a tree shaped graph, having a single root and multiple ends or 'leaf nodes'. 
+* **tree** - A data structure like a linked list, except items can have *multiple* onward links, enabling a tree shaped graph, having a single root and multiple ends or 'leaf nodes'. 
 
 * **nodes** - The records in a 'tree' which are each linked to a parent record and can each link to multiple child records.
 
 * **edges** - The links between nodes. 
 
-* **keys** - The nodes links to data which their trees purpose is to index for efficient searching. These can be anything: files, particles, text characters, genes or readings. These references to data are distinct from edges (the internal node-to-node links) They link the graph nodes to the raw data. They may be best known as 'keys'.
+* **keys** - Nodes references to the data which their trees purpose is to index for efficient searching. These can be to anything: files, particles, text characters, genes or readings. These references to data are distinct from edges (the internal node-to-node links) They link the graph nodes to the raw data. They may be best known as 'keys'.
 
 
 ### Indexing Scheme and Metadata
 
-The details of how to 'nodes, edges and keys' are stored or encoded are considered here as the *indexing scheme*. For example the keys of each node could be stored in fixed arrays or in dynamically sized lists, or they could be keyed only at the leaf nodes, or at every node. 
+The details of how to 'nodes, edges and keys' are stored or encoded are referred here as the *indexing scheme*. For example the keys of each node could be stored in fixed arrays or in dynamically sized lists, or they could be keyed only at the leaf nodes, or at every node. 
 
-Metadata about the keys which are grouped by a node can be attached to nodes. Spotmap's nodes each store 'bounding box values' which define the extents of the key datas location in space. This metadata enables the main purpose of the graph which is to accelerate spacial queries. This is the purpose of type of tree known as "R-tree", however spotmaps indexing scheme and core implementation could also be suitable for graphing non-spatial information, like files and directories. 
+Metadata about the keys which are grouped by a node can be attached to it. Spotmap's nodes each store 'bounding box values' which define the extents of the key datas location in space. This metadata enables the main purpose of the graph which is to enable efficient spacial queries. This is the purpose of a type of tree known as "R-tree", however spotmaps indexing scheme and core implementation could also be suitable for graphing non-spatial information, like files and directories. 
 
 The bounding box metadata on each of spotmaps nodes makes them conceptually a cuboid or 'spot' in 3d space. All data keyed by a node and all its child nodes exist within its spot in space.
 
 
 ## Characteristics of Spotmap's Indexing Scheme:
 
-* It has minimal constraints on number of node edges or keys or depth, due to *implicit encoding* of these properties. 
+* It has minimal constraints on number of node edges or keys or depth, due to *implicit encoding* of these details. 
 
-* All node relations and content (edges and keys) are defined by about 5 pointers per node, and by one sorted-list of all key items which is shared between all nodes.
+* All node relations and content (edges and keys) are defined by about 5 pointers per node, and by one sorted-list of all key ids which is shared between all nodes.
 
 * Key data is effectively 100% packed (it is implied in the sorted-list order).
 
-* Edge information (children pointers) is also implied, but can also be padded to allow insertions into the address sequence without complex record shifting. 
+* Edge information (children pointers) is mostly implied, but can also be padded to allow insertions into the address sequence without complex record shifting. 
 
-* Spotmap is not inherently 'self balancing' (a capability of some tree designs). 
+* Spotmap is not inherently 'self balancing' (a feature of some tree designs). 
 
 
 ### Spotmaps tree as an SOC (Structure of Arrays)
@@ -49,7 +49,7 @@ One sorted-list of all items:
 ```c
   delineation_sequence[item_id] //sorted list of the keys ids
 ```
-A collection of spot records having these feilds:
+A collection of spot records having these fields:
 ```c
   spot.dln_anchor[spot_id] //start of nodes keys in delin_seq  
   spot.dln_span[spot_id]   //number of spots keys (optional)  
@@ -87,7 +87,7 @@ down through spot-nesting-depth. In this example 50 key items
 * The ids of the spots increase in the order in which they were recursively split into sub-spots.
 * The ids of the spots *under* any parent or 'trunk' node, form a single unbroken sequence that starts with the trunks firstchild id, and ends on the last spot which does not have trunk as an ancestor - (or on the spot before the next spot whose parent is a sibling of the trunk, or with some other quick trick...)
 * A *single unbroken sequence* in the 'delineation_sequence' is what defines the individual items of each spot: from spot.dln_anchor to +spot.dln_span ( or to spot.dln_anchor[i+1] ... )
-* Fast memory efficent operations are possible by this implicit ordering of spots relationships by spots id, and of items relationships to multiple spots via pointers to the 'sorted-by-spot-nest' delineation_sequence.
+* Fast memory efficient operations are possible by this implicit ordering of spots relationships by spots id, and of items relationships to multiple spots via pointers to the 'sorted-by-spot-nest' delineation_sequence.
 
 
 ### Node Subdivision
